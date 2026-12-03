@@ -28,9 +28,8 @@ def test_httpx2_run_id_header_injection(http_mock, url, expect_header):
 @pytest.mark.usefixtures("_install_proxy_hook")
 def test_httpx2_trace_id_header_injection(http_mock):
     route = http_mock.post(PROXY_CHAT_URL).mock(return_value=httpx2.Response(200, json={"ok": True}))
-    with eval_scope() as trace_id:
-        with httpx2.Client() as client:
-            client.post(PROXY_CHAT_URL, json={})
+    with eval_scope() as trace_id, httpx2.Client() as client:
+        client.post(PROXY_CHAT_URL, json={})
     assert route.calls[0].request.headers[HEADER_TRACE_ID] == trace_id
     assert state.get_trace_id() is None
 

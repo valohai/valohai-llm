@@ -6,10 +6,10 @@ import itertools
 import logging
 import tempfile
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any, Self
 from urllib.parse import urlparse
 from uuid import UUID
 
@@ -58,7 +58,7 @@ class Task:
             return
         keys = list(self.parameters.keys())
         for values in itertools.product(*self.parameters.values()):
-            yield dict(zip(keys, values))
+            yield dict(zip(keys, values, strict=True))
 
     def download_datasets(self) -> dict[str, Path]:
         """Download all datasets to a temp directory.
@@ -220,7 +220,7 @@ class Task:
             self._temp_dir = None
             self._downloaded_paths.clear()
 
-    def __enter__(self) -> Task:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb) -> None:

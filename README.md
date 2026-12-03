@@ -26,6 +26,7 @@ uv add valohai-llm
 ```python
 import valohai_llm
 
+
 def main():
     result = valohai_llm.post_result(
         task="my-evaluation",
@@ -33,6 +34,7 @@ def main():
         metrics={"accuracy": 0.85, "latency_ms": 150},
     )
     print("Result posted:", result)
+
 
 if __name__ == "__main__":
     main()
