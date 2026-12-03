@@ -30,6 +30,14 @@ def _clean_proxy_hooks():
         _unhook_cls(cls, "send")
 
     try:
+        import httpx2
+
+        for cls in (httpx2.Client, httpx2.AsyncClient):
+            _unhook_cls(cls, "send")
+    except ImportError:
+        pass
+
+    try:
         import requests
 
         _unhook_cls(requests.Session, "send")

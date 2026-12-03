@@ -42,13 +42,13 @@ def _get_proxy_headers(request_host: str, request_port: int | None) -> dict[str,
     return headers
 
 
-# -- httpx -------------------------------------------------------------------
+# -- httpx / httpx2 ----------------------------------------------------------
 
 
-def _patch_httpx() -> None:
-    import httpx
-
-    for cls in (httpx.Client, httpx.AsyncClient):
+def _patch_httpx_like(module: Any) -> None:
+    """Patch `Client.send` and `AsyncClient.send` of httpx or an API-compatible fork (httpx2)."""
+    name = module.__name__
+    for cls in (module.Client, module.AsyncClient):
         if getattr(cls, "_valohai_proxy_hooked", False):
             continue
 
@@ -56,18 +56,37 @@ def _patch_httpx() -> None:
         cls._valohai_original_send = original_send  # type: ignore[attr-defined]
 
         @functools.wraps(original_send)
-        def _patched_send(self: Any, request: Any, *args: Any, _orig: Any = original_send, **kwargs: Any) -> Any:
+        def _patched_send(
+            self: Any,
+            request: Any,
+            *args: Any,
+            _orig: Any = original_send,
+            _name: str = name,
+            **kwargs: Any,
+        ) -> Any:
             try:
                 if headers := _get_proxy_headers(request.url.host or "", request.url.port):
                     request.headers.update(headers)
             except Exception:  # pragma: no cover
-                logger.exception("httpx proxy hook failed")
+                logger.exception("%s proxy hook failed", _name)
             return _orig(self, request, *args, **kwargs)
 
         cls.send = _patched_send  # type: ignore[assignment]
         cls._valohai_proxy_hooked = True  # type: ignore[attr-defined]
 
-    logger.debug("httpx proxy header hook installed")
+    logger.debug("%s proxy header hook installed", name)
+
+
+def _patch_httpx() -> None:
+    import httpx
+
+    _patch_httpx_like(httpx)
+
+
+def _patch_httpx2() -> None:
+    import httpx2
+
+    _patch_httpx_like(httpx2)
 
 
 # -- requests -----------------------------------------------------------------
@@ -147,7 +166,7 @@ def install_proxy_hook() -> bool:
     _proxy_host = parsed
 
     installed = False
-    for patcher in (_patch_httpx, _patch_requests, _patch_aiohttp):
+    for patcher in (_patch_httpx, _patch_httpx2, _patch_requests, _patch_aiohttp):
         try:
             patcher()
             installed = True
