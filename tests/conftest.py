@@ -3,6 +3,7 @@ import secrets
 import httpx
 import pytest
 
+from tests.http_mock import http_mock_fixture  # noqa: F401 (fixture)
 from valohai_llm import _state
 from valohai_llm.compat import uuid7
 
@@ -31,8 +32,8 @@ def api_key(monkeypatch) -> str:
 
 
 @pytest.fixture
-def mock_ingest(respx_mock, ingest_url):
+def mock_ingest(http_mock, ingest_url):
     """Mock the ingest endpoint to return success."""
-    return respx_mock.post(ingest_url).mock(
+    return http_mock.post(ingest_url).mock(
         return_value=httpx.Response(200, json={"id": str(uuid7()), "created": True}),
     )

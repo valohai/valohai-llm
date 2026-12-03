@@ -9,8 +9,8 @@ from valohai_llm import post_result
 from valohai_llm.compat import uuid7
 
 
-def test_payload_structure(respx_mock, ingest_url, api_key):
-    route = respx_mock.post(ingest_url).mock(
+def test_payload_structure(http_mock, ingest_url, api_key):
+    route = http_mock.post(ingest_url).mock(
         return_value=httpx.Response(200, json={"id": str(uuid7()), "message": "Success"}),
     )
 
@@ -37,9 +37,9 @@ def test_payload_structure(respx_mock, ingest_url, api_key):
     assert "hostname" in payload["metadata"]
 
 
-def test_retry_on_server_error(respx_mock, ingest_url, api_key):
+def test_retry_on_server_error(http_mock, ingest_url, api_key):
     success = {"id": str(uuid7()), "created": True}
-    route = respx_mock.post(ingest_url).mock(
+    route = http_mock.post(ingest_url).mock(
         side_effect=[
             httpx.Response(502),
             httpx.Response(200, json=success),
@@ -53,8 +53,8 @@ def test_retry_on_server_error(respx_mock, ingest_url, api_key):
     assert route.call_count == 2
 
 
-def test_retry_exhausted_returns_error(respx_mock, ingest_url, api_key):
-    route = respx_mock.post(ingest_url).mock(return_value=httpx.Response(503))
+def test_retry_exhausted_returns_error(http_mock, ingest_url, api_key):
+    route = http_mock.post(ingest_url).mock(return_value=httpx.Response(503))
 
     with patch("valohai_llm._state.time.sleep"), pytest.raises(httpx.HTTPStatusError):
         post_result(task="eval-task", metrics={"score": 1.0})
@@ -62,9 +62,9 @@ def test_retry_exhausted_returns_error(respx_mock, ingest_url, api_key):
     assert route.call_count == 3
 
 
-def test_retry_on_transport_error(respx_mock, ingest_url, api_key):
+def test_retry_on_transport_error(http_mock, ingest_url, api_key):
     success = {"id": str(uuid7()), "created": True}
-    route = respx_mock.post(ingest_url).mock(
+    route = http_mock.post(ingest_url).mock(
         side_effect=[
             httpx.ConnectError("connection refused"),
             httpx.Response(200, json=success),

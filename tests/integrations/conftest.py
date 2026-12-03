@@ -4,9 +4,9 @@ import dataclasses
 
 import httpx
 import pytest
-import respx
 
 import valohai_llm.integrations._proxy_hook as proxy_hook_mod
+from tests.http_mock import HTTPMock, Route
 from valohai_llm.integrations._proxy_hook import install_proxy_hook
 
 from .consts import FAKE_ANTHROPIC_RESPONSE, FAKE_COMPLETIONS_RESPONSE, PROXY_BASE
@@ -30,6 +30,14 @@ def _clean_proxy_hooks():
         _unhook_cls(cls, "send")
 
     try:
+        import httpx2
+
+        for cls in (httpx2.Client, httpx2.AsyncClient):
+            _unhook_cls(cls, "send")
+    except ImportError:
+        pass
+
+    try:
         import requests
 
         _unhook_cls(requests.Session, "send")
@@ -51,25 +59,25 @@ def _install_proxy_hook(monkeypatch):
 
 
 @dataclasses.dataclass(frozen=True)
-class ProxyRespxMockResult:
+class ProxyHTTPMockResult:
     base_url: str
-    messages_route: respx.Route
-    completions_route: respx.Route
+    messages_route: Route
+    completions_route: Route
 
 
 @pytest.fixture
-def proxy_respx_mock(
+def proxy_http_mock(
     _install_proxy_hook,
     mock_ingest,
-    respx_mock,
-) -> ProxyRespxMockResult:
-    messages_route = respx_mock.post(f"{PROXY_BASE}/v1/messages").mock(
+    http_mock: HTTPMock,
+) -> ProxyHTTPMockResult:
+    messages_route = http_mock.post(f"{PROXY_BASE}/v1/messages").mock(
         return_value=httpx.Response(200, json=FAKE_ANTHROPIC_RESPONSE),
     )
-    completions_route = respx_mock.post(f"{PROXY_BASE}/v1/chat/completions").mock(
+    completions_route = http_mock.post(f"{PROXY_BASE}/v1/chat/completions").mock(
         return_value=httpx.Response(200, json=FAKE_COMPLETIONS_RESPONSE),
     )
-    return ProxyRespxMockResult(
+    return ProxyHTTPMockResult(
         base_url=PROXY_BASE,
         messages_route=messages_route,
         completions_route=completions_route,

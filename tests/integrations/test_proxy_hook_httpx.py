@@ -15,8 +15,8 @@ from valohai_llm.integrations._proxy_hook import HEADER_RUN_ID, HEADER_TRACE_ID
 
 @pytest.mark.usefixtures("_install_proxy_hook")
 @pytest.mark.parametrize(("url", "expect_header"), [(PROXY_CHAT_URL, True), (OTHER_CHAT_URL, False)])
-def test_httpx_run_id_header_injection(respx_mock, url, expect_header):
-    route = respx_mock.post(url).mock(return_value=httpx.Response(200, json={"ok": True}))
+def test_httpx_run_id_header_injection(http_mock, url, expect_header):
+    route = http_mock.post(url).mock(return_value=httpx.Response(200, json={"ok": True}))
     with httpx.Client() as client:
         client.post(url, json={})
     sent_request = route.calls[0].request
@@ -27,8 +27,8 @@ def test_httpx_run_id_header_injection(respx_mock, url, expect_header):
 
 
 @pytest.mark.usefixtures("_install_proxy_hook")
-def test_httpx_trace_id_header_injection(respx_mock):
-    route = respx_mock.post(PROXY_CHAT_URL).mock(return_value=httpx.Response(200, json={"ok": True}))
+def test_httpx_trace_id_header_injection(http_mock):
+    route = http_mock.post(PROXY_CHAT_URL).mock(return_value=httpx.Response(200, json={"ok": True}))
     with eval_scope() as trace_id:
         with httpx.Client() as client:
             client.post(PROXY_CHAT_URL, json={})

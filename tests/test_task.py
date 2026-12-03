@@ -16,8 +16,8 @@ def test_run_no_datasets(mock_ingest, api_key):
     assert len(results) == 1
 
 
-def test_run_with_datasets(respx_mock, mock_ingest, api_key):
-    respx_mock.get("https://example.com/dataset.jsonl").mock(
+def test_run_with_datasets(http_mock, mock_ingest, api_key):
+    http_mock.get("https://example.com/dataset.jsonl").mock(
         return_value=httpx.Response(200, content=b'{"prompt": "hello"}\n{"prompt": "world"}\n'),
     )
 
@@ -48,8 +48,8 @@ def test_run_continues_on_error(mock_ingest, api_key):
     assert len(results) == 2  # 1 and 3 succeed, 2 fails
 
 
-def test_run_fails_fast_on_parse_error(respx_mock, api_key):
-    respx_mock.get("https://example.com/bad.jsonl").mock(
+def test_run_fails_fast_on_parse_error(http_mock, api_key):
+    http_mock.get("https://example.com/bad.jsonl").mock(
         return_value=httpx.Response(200, content=b"not valid json\n"),
     )
 
@@ -64,9 +64,9 @@ def test_run_fails_fast_on_parse_error(respx_mock, api_key):
         task.run(lambda *, params, item: {"score": 1})
 
 
-def test_run_with_item_labels(respx_mock, mock_ingest, api_key):
+def test_run_with_item_labels(http_mock, mock_ingest, api_key):
     """Test that item_labels extracts fields from items as labels."""
-    respx_mock.get("https://example.com/dataset.jsonl").mock(
+    http_mock.get("https://example.com/dataset.jsonl").mock(
         return_value=httpx.Response(
             200,
             content=b'{"id": "q1", "question": "What is 2+2?", "category": "math", "difficulty": "easy"}\n',
@@ -93,9 +93,9 @@ def test_run_with_item_labels(respx_mock, mock_ingest, api_key):
     assert body["labels"]["model"] == "gpt-4"
 
 
-def test_run_with_item_labels_missing_key(respx_mock, mock_ingest, api_key):
+def test_run_with_item_labels_missing_key(http_mock, mock_ingest, api_key):
     """Test that missing item_labels keys are silently skipped."""
-    respx_mock.get("https://example.com/dataset.jsonl").mock(
+    http_mock.get("https://example.com/dataset.jsonl").mock(
         return_value=httpx.Response(
             200,
             content=b'{"id": "q1", "question": "What is 2+2?"}\n',
@@ -176,10 +176,10 @@ def test_run_includes_trace_id_on_result_payload(mock_ingest, api_key):
     assert body["trace_id"] == captured_trace_ids[0]
 
 
-def test_get_current_task(respx_mock, base_url, api_key):
+def test_get_current_task(http_mock, base_url, api_key):
     task_id = str(uuid7())
 
-    respx_mock.get(f"{base_url}/api/current-task/").mock(
+    http_mock.get(f"{base_url}/api/current-task/").mock(
         return_value=httpx.Response(
             200,
             json={
