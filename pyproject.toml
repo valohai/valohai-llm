@@ -52,8 +52,8 @@ langfuse = [
 ]
 
 tests-integration = [
-    "aiohttp>=3.9",
-    "anthropic>=0.80",
+    "aiohttp>=3.14.4",
+    "anthropic>=0.87",
     "httpx2>=2.12",
     "mistralai>=2.0",
     "openai>=2.0",
