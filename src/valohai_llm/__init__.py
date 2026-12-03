@@ -3,7 +3,7 @@ from ._state import state as _state_singleton
 from .post import post_result
 from .task import get_current_task
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "eval_scope",
     "finish_eval",
