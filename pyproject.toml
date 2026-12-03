@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Track LLM evaluations to Valohai LLM"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 authors = [
     { name = "Valohai", email = "info@valohai.com" },
 ]
@@ -22,12 +22,11 @@ keywords = [
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Software Development :: Libraries",
 ]
 dependencies = [
@@ -47,8 +46,7 @@ Repository = "https://github.com/valohai/valohai-llm"
 
 [project.optional-dependencies]
 langfuse = [
-    # Langfuse 3.12 is not compatible with Python 3.9.
-    "langfuse>=3.12.0,<4.0; python_version >= '3.10' and python_version < '3.14'",
+    "langfuse>=3.12.0,<4.0; python_version < '3.14'",
     # Langfuse 4.0 promises to be compatible with Python 3.14.
     "langfuse>=4.0; python_version >= '3.14'",
 ]
@@ -56,8 +54,8 @@ langfuse = [
 tests-integration = [
     "aiohttp>=3.9",
     "anthropic>=0.80",
-    "httpx2>=2.12; python_version >= '3.11'",
-    "mistralai>=2.0; python_version >= '3.10'",
+    "httpx2>=2.12",
+    "mistralai>=2.0",
     "openai>=2.0",
     "requests>=2.28",
 ]
